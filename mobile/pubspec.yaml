@@ -1,0 +1,110 @@
+name: terrarun
+description: >
+  TerraRun — Run. Capture. Conquer. A location-based multiplayer strategy
+  game that turns every run into real-world territory conquest.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.27.0"
+
+# NOTE for whoever runs `flutter pub get` first: the version floors below
+# were the latest majors verified at the time this scaffold was written.
+# Run `flutter pub outdated` right after your first `pub get` and take any
+# safe major-version bumps — package versions move fast and this file will
+# go stale between sessions.
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # --- State management ---
+  flutter_riverpod: ^3.0.0
+  riverpod_annotation: ^3.0.0
+  hooks_riverpod: ^3.0.0
+  flutter_hooks: ^0.20.5
+
+  # --- Routing ---
+  go_router: ^14.6.2
+
+  # --- Networking ---
+  dio: ^5.7.0
+  pretty_dio_logger: ^1.4.0
+
+  # --- Serialization ---
+  freezed_annotation: ^3.0.0
+  json_annotation: ^4.9.0
+
+  # --- Auth ---
+  firebase_core: ^3.8.0
+  firebase_auth: ^5.3.3
+  firebase_messaging: ^15.1.5
+  google_sign_in: ^6.2.2
+  sign_in_with_apple: ^6.1.3
+  flutter_secure_storage: ^9.2.2
+
+  # --- Maps & location ---
+  # MapLibre (open source, BSD-3-Clause fork of the last open Mapbox GL) +
+  # OpenFreeMap tiles (free, unlimited, no signup, no API key at all) —
+  # swapped in after Mapbox started requiring a credit card to activate
+  # even its free tier. See ARCHITECTURE.md section 3 ("Maps") for details.
+  maplibre_gl: ^0.26.2
+  geolocator: ^13.0.1
+  permission_handler: ^11.3.1
+
+  # --- Utilities ---
+  intl: ^0.19.0
+  equatable: ^2.0.7
+  cached_network_image: ^3.4.1
+  flutter_svg: ^2.0.16
+  shared_preferences: ^2.3.3
+  flutter_dotenv: ^5.2.1
+
+  # Inter typeface loaded via Google Fonts (cached on-device after first
+  # fetch) instead of bundling binary .ttf files — see ARCHITECTURE.md
+  # design-system section. Swap for bundled assets later if you want fully
+  # offline-guaranteed font loading.
+  google_fonts: ^6.2.1
+
+  # --- Distribution / update-checker (DISTRIBUTION.md) ---
+  package_info_plus: ^8.1.2
+  url_launcher: ^6.3.1
+
+  # --- Crash/usage monitoring on beta builds (DISTRIBUTION.md section 5) ---
+  firebase_crashlytics: ^4.2.0
+  firebase_analytics: ^11.3.6
+
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+  # --- Code generation ---
+  build_runner: ^2.4.13
+  freezed: ^3.0.0
+  json_serializable: ^6.9.0
+  riverpod_generator: ^3.0.0
+
+  # --- Linting ---
+  flutter_lints: ^5.0.0
+  custom_lint: ^0.7.0
+  riverpod_lint: ^3.0.0
+
+  # --- Testing ---
+  mocktail: ^1.0.4
+
+flutter:
+  uses-material-design: true
+
+  # `assets/images/` and `assets/icons/` are declared so you can drop files
+  # in without touching this file again. `.env` must exist (copy from
+  # `.env.example`, see SETUP.md) before `flutter run` will succeed — this
+  # is intentional fail-fast behavior, not a bug: the app should never
+  # silently run against missing config.
+  assets:
+    - assets/images/
+    - assets/icons/
+    - .env

@@ -1,0 +1,38 @@
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "N"]
+ignore = ["B008"]  # FastAPI Depends() in default args is idiomatic
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+disallow_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+exclude = ["alembic/versions"]
+
+# firebase_admin, python-jose, slowapi, geoalchemy2, and h3 don't ship
+# inline types or stubs — ignore missing imports for third-party libs
+# specifically rather than loosening strictness for our own code.
+[[tool.mypy.overrides]]
+module = ["firebase_admin.*", "jose.*", "slowapi.*", "geoalchemy2.*", "h3.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/main.py"]

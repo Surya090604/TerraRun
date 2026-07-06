@@ -1,0 +1,83 @@
+name: mobile-ci
+
+on:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/mobile-ci.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/mobile-ci.yml"]
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate code (freezed / json_serializable / riverpod_generator)
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      # main.dart imports lib/firebase_options.dart, which is generated
+      # locally by `flutterfire configure` against a real Firebase project
+      # (see ../SETUP.md) and is NOT committed to this repo yet. This step
+      # writes a syntactically-valid, dummy-value stub so `flutter analyze`
+      # and `flutter test` can resolve the import and actually run — it is
+      # written to a gitignored path inside the CI runner only and is never
+      # used to build a real app artifact. Once the real project exists,
+      # commit the real generated file and delete this step.
+      - name: Write CI-only Firebase config stub
+        run: |
+          cat > lib/firebase_options.dart <<'EOF'
+          // CI-only stub. Replace by running `flutterfire configure`.
+          import 'package:firebase_core/firebase_core.dart';
+          import 'dart:io' show Platform;
+
+          class DefaultFirebaseOptions {
+            static FirebaseOptions get currentPlatform => FirebaseOptions(
+                  apiKey: 'ci-stub',
+                  appId: 'ci-stub',
+                  messagingSenderId: 'ci-stub',
+                  projectId: 'ci-stub',
+                );
+          }
+          EOF
+          echo "API_BASE_URL=http://localhost:8000/v1" > .env
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+
+      - name: Format check
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Run tests
+        run: flutter test --coverage
+
+  build-check:
+    needs: analyze-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Check pubspec resolves and no native platform regressions
+        run: flutter pub get
+      # Full `flutter build apk` / `flutter build ios` require the native
+      # android/ and ios/ project folders, which only exist after running
+      # `flutter create .` locally (see ../README.md Quickstart — Mobile).
+      # That step — and therefore a real build-check job — is intentionally
+      # deferred until that's done; tracked in ROADMAP.md.
